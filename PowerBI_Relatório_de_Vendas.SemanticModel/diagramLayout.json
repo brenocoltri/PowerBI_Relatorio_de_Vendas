@@ -1,0 +1,61 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 618.38305001469371,
+            "y": 0
+          },
+          "nodeIndex": "Lojas",
+          "nodeLineageTag": "85b1136b-daa8-4ee7-a42f-1b98fa05c3f3",
+          "size": {
+            "height": 146,
+            "width": 229
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 0
+          },
+          "nodeIndex": "Produtos",
+          "nodeLineageTag": "5684e12e-f09f-434d-9611-571c3dfbd036",
+          "size": {
+            "height": 192,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.20156119318534,
+            "y": -50
+          },
+          "nodeIndex": "Vendas",
+          "nodeLineageTag": "b54dcf08-9213-4e28-88ef-b383bedff1c1",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}

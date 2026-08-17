@@ -1,0 +1,45 @@
+table Lojas
+	lineageTag: 85b1136b-daa8-4ee7-a42f-1b98fa05c3f3
+
+	column 'ID Loja'
+		dataType: string
+		lineageTag: 890bbd21-1b98-453e-810a-f51789e99569
+		summarizeBy: none
+		sourceColumn: ID Loja
+
+		annotation SummarizationSetBy = Automatic
+
+	column Loja
+		dataType: string
+		lineageTag: 98f5077b-010c-4ab5-9b83-5dd39c41f76e
+		summarizeBy: none
+		sourceColumn: Loja
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cidade
+		dataType: string
+		lineageTag: ac64e4fb-112f-4861-a8b3-f49b7dad96d5
+		dataCategory: Place
+		summarizeBy: none
+		sourceColumn: Cidade
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Lojas = m
+		mode: import
+		source =
+				let
+				    Fonte = Pdf.Tables(File.Contents("C:\Users\Breno\Documents\Projetos\Bases de Dados\Lojas.pdf"), [Implementation="1.3"]),
+				    Table001 = Fonte{[Id="Table001"]}[Data],
+				    #"Tipo Alterado" = Table.TransformColumnTypes(Table001,{{"Column1", type text}, {"Column2", type text}, {"Column3", type text}}),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(#"Tipo Alterado", [PromoteAllScalars=true]),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"ID Loja", type text}, {"Loja", type text}, {"Cidade", type text}}),
+				    #"Sufixo Adicionado" = Table.TransformColumns(#"Tipo Alterado1", {{"Cidade", each _ & ", Brasil", type text}})
+				in
+				    #"Sufixo Adicionado"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

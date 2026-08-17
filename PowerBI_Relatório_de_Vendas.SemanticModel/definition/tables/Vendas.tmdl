@@ -1,0 +1,109 @@
+table Vendas
+	lineageTag: b54dcf08-9213-4e28-88ef-b383bedff1c1
+
+	measure Receita = SUM(Vendas[Valor Total])
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 3b277184-7d2e-412b-a102-25c8c8b18501
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Quantidade Vendida' = SUM(Vendas[Quantidade])
+		formatString: 0
+		lineageTag: efc1849c-2549-4b2a-9f30-4f1930424045
+
+	measure 'Preço Médio por Venda' = DIVIDE([Receita], [Quantidade Vendida])
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 428e72a3-7aef-4b85-bbb2-6205a0bafa64
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column 'ID do pedido'
+		dataType: string
+		lineageTag: 0783190c-1c76-4034-a40a-f8e6669a50fc
+		summarizeBy: none
+		sourceColumn: ID do pedido
+
+		annotation SummarizationSetBy = Automatic
+
+	column Data
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c4b3a3cd-b60a-482f-895c-455a22f63db0
+		summarizeBy: none
+		sourceColumn: Data
+
+		variation Variation
+			isDefault
+			relationship: 76eb1c5c-3df9-4214-9712-a19e54edfb36
+			defaultHierarchy: LocalDateTable_7b85f4bd-50cc-40b3-8366-1fdac1ca5b0f.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Cod. Produto'
+		dataType: string
+		lineageTag: 4baf7853-b8ba-470f-a594-7eb59da7fbf6
+		summarizeBy: none
+		sourceColumn: Cod. Produto
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ID Loja'
+		dataType: string
+		lineageTag: 2c41665e-ab48-46b0-9913-035c1c2fc481
+		summarizeBy: none
+		sourceColumn: ID Loja
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantidade
+		dataType: int64
+		formatString: 0
+		lineageTag: fcd8c2c9-849a-4f3b-acaa-623f7dd67762
+		summarizeBy: sum
+		sourceColumn: Quantidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Valor Unitário'
+		dataType: decimal
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 6020d144-e9d1-4bb9-8744-ac26013a78fe
+		summarizeBy: sum
+		sourceColumn: Valor Unitário
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column 'Valor Total'
+		dataType: decimal
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 2e2063bc-1d49-473c-b423-d8ed7bf2d54e
+		summarizeBy: sum
+		sourceColumn: Valor Total
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	partition Vendas = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Users\Breno\Documents\Projetos\Bases de Dados\Historico Vendas.xlsx"), null, true),
+				    Vendas_Sheet = Fonte{[Item="Vendas",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Vendas_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"Histórico de Vendas - DataCacau", type any}, {"Column2", type any}, {"Column3", type text}, {"Column4", type text}, {"Column5", type any}, {"Column6", type any}, {"Column7", type any}}),
+				    #"Linhas Superiores Removidas" = Table.Skip(#"Tipo Alterado",1),
+				    #"Cabeçalhos Promovidos1" = Table.PromoteHeaders(#"Linhas Superiores Removidas", [PromoteAllScalars=true]),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos1",{{"ID do pedido", Int64.Type}, {"Data", type date}, {"Cod. Produto", type text}, {"ID Loja", type text}, {"Quantidade", Int64.Type}, {"Valor Unitário", type number}, {"Valor Total", type number}}),
+				    #"Tipo Alterado2" = Table.TransformColumnTypes(#"Tipo Alterado1",{{"Valor Unitário", Currency.Type}, {"Valor Total", Currency.Type}, {"ID do pedido", type text}})
+				in
+				    #"Tipo Alterado2"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

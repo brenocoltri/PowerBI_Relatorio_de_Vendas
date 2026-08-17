@@ -1,0 +1,54 @@
+table Produtos
+	lineageTag: 5684e12e-f09f-434d-9611-571c3dfbd036
+
+	column 'Código do Produto'
+		dataType: string
+		lineageTag: 22272cd7-37d5-45db-a141-78fb7326f85b
+		summarizeBy: none
+		sourceColumn: Código do Produto
+
+		annotation SummarizationSetBy = Automatic
+
+	column Produto
+		dataType: string
+		lineageTag: 384d63cb-0f8f-4447-82a1-746d781d12c5
+		summarizeBy: none
+		sourceColumn: Produto
+
+		annotation SummarizationSetBy = Automatic
+
+	column Categoria
+		dataType: string
+		lineageTag: 6ffcb0ca-3f2b-4224-beb6-0feee99b5322
+		summarizeBy: none
+		sourceColumn: Categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Valor Unitário'
+		dataType: double
+		lineageTag: fa60889e-0c14-4da3-b402-38f2b0cf1d85
+		summarizeBy: none
+		sourceColumn: Valor Unitário
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Produtos = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Users\Breno\Documents\Projetos\Bases de Dados\Cadastro Produtos.xlsx"), null, true),
+				    CadastroProdutos_Table = Fonte{[Item="CadastroProdutos",Kind="Table"]}[Data],
+				    #"Tipo Alterado" = Table.TransformColumnTypes(CadastroProdutos_Table,{{"Produto", type text}, {"Categoria", type text}, {"Valor Unitário", type number}}),
+				    #"Dividir Coluna por Delimitador" = Table.SplitColumn(#"Tipo Alterado", "Produto", Splitter.SplitTextByDelimiter("-", QuoteStyle.Csv), {"Produto.1", "Produto.2"}),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Dividir Coluna por Delimitador",{{"Produto.1", type text}, {"Produto.2", type text}}),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"Tipo Alterado1",{{"Produto.1", "Código do Produto"}, {"Produto.2", "Produto"}})
+				in
+				    #"Colunas Renomeadas"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+
